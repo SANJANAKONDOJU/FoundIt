@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import ItemCard from "../components/ItemCard";
+import { apiRequest } from "../utils/api";
 
 const images = [
   {
@@ -17,97 +19,77 @@ const images = [
 
 export default function Home() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [items, setItems] = useState([]);
 
-  const prevSlide = () => {
+  // Carousel logic
+  const prevSlide = () =>
     setActiveIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
-
-  const nextSlide = () => {
+  const nextSlide = () =>
     setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
+
+  // ✅ Fetch lost items
+  useEffect(() => {
+    const fetchItems = async () => {
+      try {
+        const data = await apiRequest("/api/items");
+        setItems(data);
+      } catch (err) {
+        console.error("Failed to fetch items", err);
+      }
+    };
+
+    fetchItems();
+  }, []);
 
   return (
-    <section className="relative w-full max-w-5xl mx-auto" style={{ height: 500 }}>
-      {/* Carousel container */}
-      <div className="relative w-full h-full bg-black overflow-hidden rounded-lg shadow-lg">
-        {/* Slides */}
-        {images.map((img, idx) => (
-          <div
-            key={idx}
-            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ease-in-out ${
-              idx === activeIndex ? "opacity-100 z-20" : "opacity-0 z-10"
-            }`}
-          >
-            <img
-              src={img.src}
-              alt={img.alt}
-              className="object-contain max-h-full max-w-full"
-              style={{ maxHeight: "100%", maxWidth: "100%" }}
-            />
-          </div>
-        ))}
-
-        {/* Dark overlay behind text */}
-        <div className="absolute inset-0 bg-black bg-opacity-50 z-30"></div>
-
-        {/* Text overlay */}
-        <div className="absolute inset-0 z-40 flex items-center justify-center px-6 text-center">
-          <p className="text-white text-3xl md:text-4xl font-semibold drop-shadow-lg select-none max-w-3xl">
-            Bringing the MVSR community together to help recover lost belongings on campus.
-          </p>
-        </div>
-
-        {/* Navigation buttons */}
-        <button
-          onClick={prevSlide}
-          className="absolute top-1/2 left-4 -translate-y-1/2 bg-white/90 hover:bg-white text-black rounded-full p-3 z-50 shadow-lg"
-          aria-label="Previous slide"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="15 18 9 12 15 6" />
-          </svg>
-        </button>
-
-        <button
-          onClick={nextSlide}
-          className="absolute top-1/2 right-4 -translate-y-1/2 bg-white/90 hover:bg-white text-black rounded-full p-3 z-50 shadow-lg"
-          aria-label="Next slide"
-        >
-          <svg
-            className="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            viewBox="0 0 24 24"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="9 18 15 12 9 6" />
-          </svg>
-        </button>
-
-        {/* Pagination dots */}
-        <div className="absolute bottom-6 left-0 right-0 flex justify-center gap-3 z-50">
-          {images.map((_, idx) => (
-            <button
+    <>
+      {/* ===== Carousel ===== */}
+      <section className="relative w-full max-w-5xl mx-auto" style={{ height: 500 }}>
+        <div className="relative w-full h-full bg-black overflow-hidden rounded-lg shadow-lg">
+          {images.map((img, idx) => (
+            <div
               key={idx}
-              onClick={() => setActiveIndex(idx)}
-              className={`w-4 h-4 rounded-full transition-colors ${
-                idx === activeIndex ? "bg-blue-600" : "bg-gray-400"
+              className={`absolute inset-0 transition-opacity duration-700 ${
+                idx === activeIndex ? "opacity-100" : "opacity-0"
               }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                className="object-contain max-h-full max-w-full mx-auto"
+              />
+            </div>
           ))}
+
+          <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+
+          <div className="absolute inset-0 flex items-center justify-center text-white text-3xl font-semibold text-center px-6">
+            Bringing the MVSR community together to recover lost belongings.
+          </div>
+
+          <button onClick={prevSlide} className="absolute left-4 top-1/2 text-white">
+            ◀
+          </button>
+          <button onClick={nextSlide} className="absolute right-4 top-1/2 text-white">
+            ▶
+          </button>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* ===== Lost Items Section ===== */}
+      <section className="max-w-6xl mx-auto mt-10 px-6">
+        <h2 className="text-2xl font-bold mb-6">Lost Items</h2>
+
+        {items.length === 0 ? (
+          <p className="text-gray-500">No lost items reported yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {items.map((item) => (
+              <ItemCard key={item._id} item={item} />
+            ))}
+          </div>
+        )}
+      </section>
+    </>
   );
 }

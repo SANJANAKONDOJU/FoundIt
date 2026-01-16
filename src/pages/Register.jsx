@@ -1,20 +1,43 @@
 import React, { useState } from "react";
+import { apiRequest } from "../utils/api";
+import { useNavigate } from "react-router-dom";
 
 export default function Register() {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
   });
 
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Registering user", formData);
-    alert("Registration submitted! Check console.");
+    setLoading(true);
+
+    try {
+      const data = await apiRequest(
+        "/api/auth/register",
+        "POST",
+        formData
+      );
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data));
+
+      alert("Registration successful");
+      navigate("/dashboard");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -24,6 +47,7 @@ export default function Register() {
         className="bg-white p-8 rounded shadow-md w-80"
       >
         <h2 className="text-2xl font-bold mb-4 text-center">Register</h2>
+
         <input
           type="text"
           name="name"
@@ -33,6 +57,7 @@ export default function Register() {
           onChange={handleChange}
           required
         />
+
         <input
           type="email"
           name="email"
@@ -42,6 +67,7 @@ export default function Register() {
           onChange={handleChange}
           required
         />
+
         <input
           type="password"
           name="password"
@@ -51,11 +77,13 @@ export default function Register() {
           onChange={handleChange}
           required
         />
+
         <button
           type="submit"
+          disabled={loading}
           className="w-full bg-green-600 text-white p-2 rounded hover:bg-green-700"
         >
-          Register
+          {loading ? "Registering..." : "Register"}
         </button>
       </form>
     </div>
