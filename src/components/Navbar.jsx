@@ -17,7 +17,7 @@ export default function Navbar() {
       {/* Logo */}
       <div className="flex items-center space-x-3">
         <img src="/logo.png" alt="MVSR Logo" className="w-10 h-10" />
-        <h1 className="font-bold text-lg">MVSR Lost & Found</h1>
+        <h1 className="font-bold text-lg">FoundIt</h1>
       </div>
 
       {/* Navigation Links */}

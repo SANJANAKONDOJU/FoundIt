@@ -8,6 +8,8 @@ const itemSchema = new mongoose.Schema(
     location: String,
     description: String,
     contact: String,
+    secretQuestion: String,
+    secretAnswer: String,
     image: String, // ✅ NEW
   },
   { timestamps: true }

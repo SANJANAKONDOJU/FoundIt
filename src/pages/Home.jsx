@@ -24,10 +24,11 @@ export default function Home() {
   // Carousel logic
   const prevSlide = () =>
     setActiveIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+
   const nextSlide = () =>
     setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
 
-  // ✅ Fetch lost items
+  // Fetch lost items
   useEffect(() => {
     const fetchItems = async () => {
       try {
@@ -43,42 +44,53 @@ export default function Home() {
 
   return (
     <>
-      {/* ===== Carousel ===== */}
-      <section className="relative w-full max-w-5xl mx-auto" style={{ height: 500 }}>
-        <div className="relative w-full h-full bg-black overflow-hidden rounded-lg shadow-lg">
-          {images.map((img, idx) => (
-            <div
-              key={idx}
-              className={`absolute inset-0 transition-opacity duration-700 ${
-                idx === activeIndex ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <img
-                src={img.src}
-                alt={img.alt}
-                className="object-contain max-h-full max-w-full mx-auto"
-              />
-            </div>
-          ))}
-
-          <div className="absolute inset-0 bg-black bg-opacity-50"></div>
-
-          <div className="absolute inset-0 flex items-center justify-center text-white text-3xl font-semibold text-center px-6">
-            Bringing the MVSR community together to recover lost belongings.
+      {/* ===== FULL SCREEN HERO CAROUSEL ===== */}
+      <section className="relative w-full h-screen overflow-hidden">
+        {/* Images */}
+        {images.map((img, idx) => (
+          <div
+            key={idx}
+            className={`absolute inset-0 transition-opacity duration-700 ${
+              idx === activeIndex ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <img
+              src={img.src}
+              alt={img.alt}
+              className="w-full h-full object-cover"
+            />
           </div>
+        ))}
 
-          <button onClick={prevSlide} className="absolute left-4 top-1/2 text-white">
-            ◀
-          </button>
-          <button onClick={nextSlide} className="absolute right-4 top-1/2 text-white">
-            ▶
-          </button>
+        {/* Overlay */}
+        <div className="absolute inset-0 bg-black/50"></div>
+
+        {/* Text */}
+        <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
+          <h1 className="text-white text-2xl md:text-4xl font-bold max-w-4xl leading-snug">
+            Bringing the MVSR community together to recover lost belongings.
+          </h1>
         </div>
+
+        {/* Buttons */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-5 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white px-4 py-2 rounded-full text-xl"
+        >
+          ◀
+        </button>
+
+        <button
+          onClick={nextSlide}
+          className="absolute right-5 top-1/2 -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white px-4 py-2 rounded-full text-xl"
+        >
+          ▶
+        </button>
       </section>
 
       {/* ===== Lost Items Section ===== */}
-      <section className="max-w-6xl mx-auto mt-10 px-6">
-        <h2 className="text-2xl font-bold mb-6">Lost Items</h2>
+      <section className="max-w-6xl mx-auto mt-12 px-6 pb-16">
+        <h2 className="text-2xl font-bold mb-6 text-left">Lost Items</h2>
 
         {items.length === 0 ? (
           <p className="text-gray-500">No lost items reported yet.</p>

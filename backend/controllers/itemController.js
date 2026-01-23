@@ -5,9 +5,9 @@ const Item = require("../models/Item");
 // @access  Public (User only, no auth required for now)
 const createItem = async (req, res) => {
   try {
-    const { name, category, date, location, description, contact } = req.body;
+    const { name, category, date, location, description, contact, secretQuestion, secretAnswer } = req.body;
 
-    if (!name || !category || !date || !location || !description || !contact) {
+    if (!name || !category || !date || !location || !description || !contact || !secretQuestion || !secretAnswer) {
       return res.status(400).json({ message: "All fields are required" });
     }
 
@@ -18,6 +18,8 @@ const createItem = async (req, res) => {
       location,
       description,
       contact,
+      secretQuestion,
+      secretAnswer: secretAnswer.trim().toLowerCase(),
       image: req.file ? `/uploads/${req.file.filename}` : "",
     });
 
@@ -41,7 +43,22 @@ const getItems = async (req, res) => {
   }
 };
 
+
+
+// @desc    Get single item by id (for Claim page)
+// @route   GET /api/items/:id
+// @access  Public
+const getItemById = async (req, res) => {
+  try {
+    const item = await Item.findById(req.params.id);
+    if (!item) return res.status(404).json({ message: "Item not found" });
+    res.json(item);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
 module.exports = {
   createItem,
   getItems,
+  getItemById,
 };
